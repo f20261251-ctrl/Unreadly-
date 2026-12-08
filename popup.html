@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+      body { width: 320px; background: #0b141a; color: #e9edef; }
+      .hero {
+        padding: 18px 16px 16px; background: radial-gradient(120% 140% at 0% 0%, #0f5a49 0%, #0b141a 60%);
+        border-bottom: 1px solid #1f2c34;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+        background: linear-gradient(135deg, #00a884, #05cd99); box-shadow: 0 6px 18px rgba(0,168,132,.35); }
+      .logo svg { width: 20px; height: 20px; }
+      h1 { font-size: 16px; font-weight: 800; letter-spacing: .2px; }
+      .tag { font-size: 12px; color: #8696a0; margin-top: 2px; }
+      .status { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 12px;
+        padding: 6px 10px; border-radius: 99px; background: #182229; border: 1px solid #233138; }
+      .pulse { width: 8px; height: 8px; border-radius: 50%; background: #8696a0; }
+      .status.ok .pulse { background: #00a884; box-shadow: 0 0 0 0 rgba(0,168,132,.7); animation: pulse 1.6s infinite; }
+      .status.bad .pulse { background: #f15c6d; }
+      @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(0,168,132,0); } 100% { box-shadow: 0 0 0 0 rgba(0,168,132,0); } }
+      .status a { color: #53bdeb; cursor: pointer; text-decoration: underline; }
+
+      main { padding: 14px 16px 16px; }
+      .opt { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 12px;
+        background: #111b21; border: 1px solid #1f2c34; }
+      .opt b { font-size: 13px; display: block; }
+      .opt span { font-size: 11.5px; color: #8696a0; }
+      .switch { position: relative; width: 40px; height: 22px; flex: none; }
+      .switch input { opacity: 0; width: 0; height: 0; }
+      .slider { position: absolute; inset: 0; background: #374248; border-radius: 99px; cursor: pointer; transition: .2s; }
+      .slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+        background: #fff; border-radius: 50%; transition: .2s cubic-bezier(.3,1.4,.5,1); }
+      input:checked + .slider { background: #00a884; }
+      input:checked + .slider::before { transform: translateX(18px); }
+
+      .go { margin-top: 12px; width: 100%; border: 0; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 800;
+        color: #04221a; background: linear-gradient(135deg, #25d366, #00a884); cursor: pointer;
+        box-shadow: 0 8px 20px rgba(0,168,132,.3); transition: transform .12s, filter .15s, box-shadow .15s; }
+      .go:hover { filter: brightness(1.08); box-shadow: 0 10px 26px rgba(0,168,132,.45); }
+      .go:active { transform: scale(.98); }
+      .go:disabled { filter: grayscale(.7) brightness(.8); cursor: default; box-shadow: none; }
+      .warn { margin-top: 10px; font-size: 11.5px; color: #e2b55a; background: #2a2414; border: 1px solid #3d3319;
+        padding: 8px 10px; border-radius: 10px; line-height: 1.35; }
+      .msg { margin-top: 10px; font-size: 12.5px; min-height: 16px; color: #7ae3c3; }
+      .msg.err { color: #f7a1ab; }
+
+      .last { margin-top: 12px; padding: 12px; border-radius: 12px; background: #111b21; border: 1px solid #1f2c34; display: none; }
+      .last h2 { font-size: 11.5px; color: #8696a0; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; text-align: center; }
+      .stats div { background: #182229; border-radius: 10px; padding: 7px 2px; }
+      .stats b { display: block; font-size: 15px; }
+      .stats span { font-size: 10.5px; color: #8696a0; }
+      .when { font-size: 11px; color: #667781; margin-top: 8px; }
+      footer { font-size: 11px; color: #667781; text-align: center; padding: 0 16px 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        </div>
+        <div>
+          <h1>Unread Exporter</h1>
+          <div class="tag">Sirf naye messages. Ek click.</div>
+        </div>
+      </div>
+      <div class="status" id="status"><span class="pulse"></span><span id="statusText">Check kar raha hoon...</span></div>
+    </div>
+
+    <main>
+      <label class="opt">
+        <div><b>Archived chats bhi</b><span>College groups aksar wahin hote hain</span></div>
+        <div class="switch"><input type="checkbox" id="archived" checked /><span class="slider"></span></div>
+      </label>
+
+      <button class="go" id="go">⚡ Export unread</button>
+      <div class="warn">⚠️ Har unread chat khulegi, toh woh "read" ho jayegi (blue tick).</div>
+      <div class="msg" id="msg"></div>
+
+      <div class="last" id="last">
+        <h2>Pichhla export</h2>
+        <div class="stats">
+          <div><b id="lChats">0</b><span>chats</span></div>
+          <div><b id="lMsgs">0</b><span>messages</span></div>
+          <div><b id="lAction" style="color:#f15c6d">0</b><span>action</span></div>
+          <div><b id="lExam" style="color:#ffbc2d">0</b><span>exam</span></div>
+        </div>
+        <div class="when" id="lWhen"></div>
+      </div>
+    </main>
+    <footer>🔒 Read-only · kuch bhi kisi server pe nahi jaata</footer>
+    <script src="popup.js"></script>
+  </body>
+</html>
